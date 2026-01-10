@@ -29,7 +29,3 @@ void Laptop::read(std::istream& is) {
     Product::read(is);
     is >> dedicatedGPU_ >> refreshHz_;
 }
-
-std::shared_ptr<Product> Laptop::clone() const {
-    return std::make_shared<Laptop>(*this);
-}

@@ -64,7 +64,19 @@ int main() {
             try {
                 switch (opt) {
                     case 1: {
-                        store.printCatalogBasic();
+                        store.printCatalogWithSalePrices();
+                        int id = readInt("Alege ID produs de vandut: ");
+                        std::cout << "Introdu numarul de bucati: ";
+                        int qty;
+                        if (!(std::cin >> qty)) throw InputError("Cantitate invalida");
+                        if (qty <= 0) throw InputError("Cantitatea trebuie sa fie > 0");
+
+                        const Product& p = store.getProduct(id);
+                        std::cout << "Info extra (score performanta): " << Store::performanceScore(p)
+                                  << " | cost asigurare: " << Store::insuranceCost(p)
+                                  << " | cerere mare: " << (Store::isHighDemand(p) ? "da" : "nu") << "\n";
+
+                        store.sell(id, qty);
                         store.tickMarketAndAnnounce();
                         break;
                     }

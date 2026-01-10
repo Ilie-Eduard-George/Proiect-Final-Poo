@@ -28,6 +28,3 @@ void Phone::read(std::istream& is) {
     is >> has5G_ >> cameraMP_;
 }
 
-std::shared_ptr<Product> Phone::clone() const {
-    return std::make_shared<Phone>(*this);
-}

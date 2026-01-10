@@ -66,14 +66,11 @@ public:
     void printCatalogWithSalePrices() const;
     void printCatalogForRestock() const;
 
-
     void restock(int productId, int qty);
     SaleTransaction sell(int productId, int qty);
 
-
     double sellAllInventory(double& outProfit);
 
-    bool exists(int productId) const;
     const Product& getProduct(int productId) const;
     Product& getProductMut(int productId);
 

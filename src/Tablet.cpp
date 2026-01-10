@@ -29,7 +29,3 @@ void Tablet::read(std::istream& is) {
     Product::read(is);
     is >> hasStylus_ >> screenInches_;
 }
-
-std::shared_ptr<Product> Tablet::clone() const {
-    return std::make_shared<Tablet>(*this);
-}

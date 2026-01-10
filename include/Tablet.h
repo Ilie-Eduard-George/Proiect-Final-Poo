@@ -21,5 +21,4 @@ public:
     void print(std::ostream& os) const override;
     void read(std::istream& is) override;
 
-    std::shared_ptr<Product> clone() const override;
 };

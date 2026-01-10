@@ -78,10 +78,6 @@ void Store::printCatalogWithSalePrices() const {
     std::cout << "\nCategorie cu reducere activa: " << Product::categoryToString(pricing_.discountedCategory()) << "\n";
 }
 
-bool Store::exists(int productId) const {
-    return byId_.find(productId) != byId_.end();
-}
-
 const Product& Store::getProduct(int productId) const {
     auto it = byId_.find(productId);
     if (it == byId_.end()) throw NotFoundError("Produs inexistent (id=" + std::to_string(productId) + ")");

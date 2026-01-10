@@ -57,8 +57,6 @@ public:
     virtual void print(std::ostream& os) const;
     virtual void read(std::istream& is);
 
-    virtual std::shared_ptr<Product> clone() const = 0;
-
     static std::string categoryToString(ProductCategory c);
 
     std::string basicLine() const;

@@ -13,5 +13,4 @@ public:
     std::string tick();
 
     ProductCategory currentDiscount() const { return currentDiscount_; }
-    std::size_t step() const { return step_; }
 };

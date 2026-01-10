@@ -11,11 +11,6 @@ private:
 public:
     void add(const T& item) { items_.push_back(item); }
 
-    const T& last() const {
-        if (items_.empty()) throw std::logic_error("History is empty");
-        return items_.back();
-    }
-
     std::size_t size() const { return items_.size(); }
 
     void clear() { items_.clear(); }
