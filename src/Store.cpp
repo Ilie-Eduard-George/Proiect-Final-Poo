@@ -29,20 +29,19 @@ void Store::indexCatalog() {
 void Store::seedInitialCatalog() {
     catalog_.clear();
 
-    // 3 telefoane
     catalog_.push_back(ProductFactory::createPhone("Samsung Galaxy S23", 256, 8, "Negru", 3500, 10, "SKU-PH-001", true, 50));
     catalog_.push_back(ProductFactory::createPhone("iPhone 14", 128, 6, "Alb", 4000, 8, "SKU-PH-002", true, 12));
     catalog_.push_back(ProductFactory::createPhone("Xiaomi Redmi Note 12", 128, 6, "Albastru", 1100, 15, "SKU-PH-003", true, 108));
 
-    // 3 laptopuri
     catalog_.push_back(ProductFactory::createLaptop("Dell XPS 13", 512, 16, "Argintiu", 5200, 6, "SKU-LP-001", false, 60));
     catalog_.push_back(ProductFactory::createLaptop("Lenovo Legion 5", 1024, 16, "Negru", 4800, 5, "SKU-LP-002", true, 144));
     catalog_.push_back(ProductFactory::createLaptop("MacBook Air M2", 256, 8, "Gri", 5400, 7, "SKU-LP-003", false, 60));
 
-    // 3 tablete
     catalog_.push_back(ProductFactory::createTablet("iPad 10", 64, 4, "Argintiu", 1800, 9, "SKU-TB-001", false, 10.9));
     catalog_.push_back(ProductFactory::createTablet("Samsung Tab S8", 128, 8, "Negru", 2600, 4, "SKU-TB-002", true, 11.0));
     catalog_.push_back(ProductFactory::createTablet("Lenovo Tab M10", 64, 4, "Gri", 900, 12, "SKU-TB-003", false, 10.1));
+
+    budget_ = 20000.0;
 
     indexCatalog();
 }
@@ -53,21 +52,20 @@ void Store::tickMarketAndAnnounce() {
         pricing_.setDiscountedCategory(market_.currentDiscount());
 
         const auto cat = pricing_.discountedCategory();
-        std::string msg = "⚠️ EVENIMENT DE PIATA ⚠️\nPreturile la " + Product::categoryToString(cat) +
-                          " s-au ieftinit!\n"
-                          "Pret de vanzare = 80% din pretul de cumparare (pierdere).\n"
-                          "Recomandare: vinde celelalte categorii ca sa nu pierzi din profit.\n";
+        std::string msg = " Eveniment De Piata\nPreturile la " + Product::categoryToString(cat) +
+                          " s-au ieftinit\n"
+                          "Pret de vanzare este acum 80% din pretul de cumparare .\n";
 
         std::cout << "\n" << msg << "\n";
         eventHistory_.add(msg);
     }
 }
 
-void Store::printCatalogBasic() const {
-    std::cout << "\n=== CATALOG ===\n";
+void Store::printCatalogForRestock() const {
+    std::cout << "\n=== CATALOG APROVIZIONARE ===\n";
     for (const auto& p : catalog_) {
-        const double sp = pricing_.salePriceFor(*p);
-        std::cout << p->lineWithPrice(sp) << "\n";
+        const double buy = p->purchasePrice(); // fara adaos
+        std::cout << p->lineWithPrice(buy) << "\n";
     }
 }
 
@@ -105,6 +103,11 @@ void Store::restock(int productId, int qty) {
     Product& p = getProductMut(productId);
     p += qty;
     const double total = p.purchasePrice() * qty;
+    if (total > budget_) {
+        throw StoreError("Buget insuficient pentru aprovizionare!");
+    }
+    budget_ -= total;
+    std::cout << "Buget ramas: " << std::fixed << std::setprecision(2) << budget_ << " lei\n";
 
     PurchaseTransaction t(productId, qty, p.purchasePrice());
     std::cout << "\n" << t.description() << "\n";
@@ -126,6 +129,8 @@ SaleTransaction Store::sell(int productId, int qty) {
 
     SaleTransaction t(productId, qty, unitSale);
     const double total = t.total();
+    budget_ += total;
+    std::cout << "Buget curent: " << std::fixed << std::setprecision(2) << budget_ << " lei\n";
     const double profit = (unitSale - unitCost) * qty;
 
     revenueHistory_.add(total);
@@ -157,7 +162,7 @@ double Store::sellAllInventory(double& outProfit) {
 
         p -= qty;
     }
-
+    budget_ += revenue;
     revenueHistory_.add(revenue);
     return revenue;
 }

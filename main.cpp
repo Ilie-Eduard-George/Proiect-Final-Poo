@@ -29,7 +29,7 @@ static void printMenu() {
     std::cout << "2) Aprovizionare\n";
     std::cout << "3) Vinde un produs\n";
     std::cout << "4) Vinde tot inventarul\n";
-    std::cout << "5) Afiseaza catalog\n";
+    std::cout << "5) Afiseaza buget\n";
     std::cout << "6) Sorteaza catalog dupa pretul de vanzare\n";
     std::cout << "0) Iesire\n";
 }
@@ -49,9 +49,8 @@ int main() {
 
             try {
                 opt = readInt("Alege optiunea: ");
-            } catch (const StoreError& e) { // catch derivat
+            } catch (const StoreError& e) {
                 std::cout << e.what() << "\n";
-                // curata stream
                 std::cin.clear();
                 std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
                 continue;
@@ -70,7 +69,7 @@ int main() {
                         break;
                     }
                     case 2: {
-                        store.printCatalogBasic();
+                        store.printCatalogForRestock();
                         int id = readInt("Introdu ID produs pentru aprovizionare: ");
                         int qty = readPositiveInt("Introdu numarul de bucati: ");
                         store.restock(id, qty);
@@ -85,7 +84,6 @@ int main() {
                         if (!(std::cin >> qty)) throw InputError("Cantitate invalida");
                         if (qty <= 0) throw InputError("Cantitatea trebuie sa fie > 0");
 
-                        // Inca un exemplu de utilizare metode cu downcast (nu e I/O cerut)
                         const Product& p = store.getProduct(id);
                         std::cout << "Info extra (score performanta): " << Store::performanceScore(p)
                                   << " | cost asigurare: " << Store::insuranceCost(p)
@@ -105,7 +103,7 @@ int main() {
                         break;
                     }
                     case 5: {
-                        store.printCatalogWithSalePrices();
+                        std::cout << "Buget curent: " << store.budget() << " lei\n";
                         store.tickMarketAndAnnounce();
                         break;
                     }

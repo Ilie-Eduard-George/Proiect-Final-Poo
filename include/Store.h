@@ -44,13 +44,12 @@ public:
 
 class Store {
 private:
-    std::vector<std::shared_ptr<Product>> catalog_;              // STL container 1
-    std::unordered_map<int, std::shared_ptr<Product>> byId_;     // STL container 2
-
+    std::vector<std::shared_ptr<Product>> catalog_;
+    std::unordered_map<int, std::shared_ptr<Product>> byId_;
+    double budget_{0.0};
     PricingEngine pricing_;
     MarketSimulator market_;
 
-    // Template instanțieri (cerință)
     History<double> revenueHistory_;
     History<std::string> eventHistory_;
 
@@ -58,38 +57,33 @@ private:
 
 public:
     Store(PricingEngine pricing, MarketSimulator market);
+    double budget() const { return budget_; }
+    void setBudget(double b) { budget_ = b; }
 
-    void seedInitialCatalog(); // 3 telefoane, 3 tablete, 3 laptopuri
-
-    // Market tick: se cheamă după fiecare acțiune relevantă
+    void seedInitialCatalog();
     void tickMarketAndAnnounce();
 
-    // Afișări
-    void printCatalogBasic() const;          // fără preț
-    void printCatalogWithSalePrices() const; // cu preț de vânzare curent
+    void printCatalogWithSalePrices() const;
+    void printCatalogForRestock() const;
 
-    // Operații de business
-    void restock(int productId, int qty);       // cumpărare stoc (preț de cumpărare)
-    SaleTransaction sell(int productId, int qty); // vânzare către client
 
-    // vinde tot inventarul
+    void restock(int productId, int qty);
+    SaleTransaction sell(int productId, int qty);
+
+
     double sellAllInventory(double& outProfit);
 
-    // Utilitare
     bool exists(int productId) const;
     const Product& getProduct(int productId) const;
     Product& getProductMut(int productId);
 
     double salePriceFor(int productId) const;
 
-    // 2-3 metode cu downcast (cerință) - NU sunt I/O
     static int performanceScore(const Product& p);
     static double insuranceCost(const Product& p);
     static bool isHighDemand(const Product& p);
 
-    // sortare (algoritm + lambda)
     void sortCatalogByCurrentSalePrice();
 
-    // acces pentru mesaj event
     ProductCategory discountedCategory() const { return pricing_.discountedCategory(); }
 };
